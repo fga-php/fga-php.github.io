@@ -14,7 +14,9 @@ It is the only complete framework integration today, and it is the reference imp
 
 ## What you get
 
-The package gives your Laravel application a complete authorization layer backed by PostgreSQL. In practice, that means:
+The package gives your Laravel application a complete authorization layer backed by PostgreSQL. There is no separate authorization service to run and no tuple synchronization to maintain: your existing tables stay the source of truth, and checks run in the same database as your application.
+
+In practice, that means:
 
 - **Permission checks in your application code.** Use the `Fga` facade or the manager to check one permission, evaluate several at once, or retrieve a full decision.
 - **Eloquent models as identities.** Add `HasFgaIdentity` to a model and use it as a subject or resource without constructing identifiers by hand.
@@ -24,28 +26,22 @@ The package gives your Laravel application a complete authorization layer backed
 - **Artisan workflows.** Manage the Melange schema with `melange:*` commands, and run checks, explanations, and searches with `fga:*`.
 - **Fast tests.** Swap in `Fga::fake()` to test authorization without a PostgreSQL connection.
 
+## What you need to do
+
+Once the package is installed, you only need to define your schema and create and maintain a tuples view. The package handles the rest.
+
+1. **Define your schema.** Describe your domain's types, relations, and permissions in `melange/schema.fga`.
+2. **Create and maintain the tuples view.** Add a `melange_tuples` view that maps your existing tables and relationships to the five columns Melange expects. Update it whenever your relationships or model change.
+3. **Apply the schema.** Run `php artisan melange:migrate` to compile the schema into PostgreSQL functions, or use `php artisan melange:migration` if you prefer to commit the generated SQL.
+
+After that, use `Fga::allows()`, `@can`, `accessibleBy()`, and the other helpers directly in your application. The package wires the compiled functions into Laravel's manager, gates, commands, and test fake for you.
+
 ## Requirements
 
 - PHP 8.5 or 8.6
 - Laravel 12 or 13
 - PostgreSQL 14+ with `pdo_pgsql`
 - The Melange CLI 0.11.0 for the `melange:*` commands
-
-## How it fits together
-
-```text
-Application
-  │
-  ├── Fga\Laravel\Facades\Fga
-  │      └── FgaManager
-  │             └── Melange\Client (PDO)
-  │                    └── PostgreSQL functions + melange_tuples view
-  │
-  └── Melange CLI
-         └── compiles melange/schema.fga into SQL
-```
-
-The application talks to the facade or the `Fga\Evaluator` contract. `Melange\Client` is an implementation detail. That boundary is what keeps policies portable if another driver is added later.
 
 ## When this is a good fit
 
@@ -64,7 +60,7 @@ The application talks to the facade or the `Fga\Evaluator` contract. `Melange\Cl
 
 - **[Installation](/melange/laravel/latest/docs/installation)** — Install the package, publish the stubs, and run a first check.
 - **[Configuration](/melange/laravel/latest/docs/configuration)** — Every driver, CLI, and generation setting.
-- **[Schema & tuples](/melange/laravel/latest/docs/schema-and-tuples)** — Model the domain and map existing tables into melange_tuples.
+- **[Schema & tuples](/melange/laravel/latest/docs/schema-and-tuples)** — Model the domain and map existing tables into `melange_tuples`.
 
 > **Pre-1.0**
 >

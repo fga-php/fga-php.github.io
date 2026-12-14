@@ -14,13 +14,23 @@ It is the backend behind the [Laravel + Melange integration](/melange/laravel/la
 
 ## What you get
 
+The client gives you Melange's authorization features directly over PDO. There is no HTTP service to run and no tuple synchronization worker: your existing PostgreSQL tables stay the source of truth.
+
 - Single and batch evaluations
 - Contextual tuples on evaluation, batch, and search
 - Resource and subject search with cursor pagination
 - Explain traces and expand trees
 - SQL access filters for query-level authorization
 - Typed exceptions for common PostgreSQL and Melange failures
-- No HTTP service and no tuple synchronization
+
+## What you need to do
+
+Once the package is installed, you only need to define your schema and create and maintain a tuples view. The Melange CLI compiles the schema into PostgreSQL functions, and `Melange\Client` calls those functions directly over PDO.
+
+1. **Define your schema.** Describe your domain's types, relations, and permissions in `melange/schema.fga`.
+2. **Create and maintain the tuples view.** Add a `melange_tuples` view that maps your existing tables and relationships to the five text columns Melange expects. Update it whenever your relationships or model change.
+3. **Compile the schema.** Run `melange migrate`, or generate SQL with `melange generate migration --schema melange/schema.fga --up` and apply it with your own migration tool.
+4. **Connect and evaluate.** Pass your PDO handle to `Melange\Client` and call `evaluate()` or any other capability you need.
 
 ## Requirements
 
