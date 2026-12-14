@@ -64,7 +64,7 @@ return [
                     'versions' => [
                         'latest' => [
                             'label' => 'latest',
-                            'package_version' => '0.7.0',
+                            'package_version' => '0.8.0',
                         ],
                     ],
                 ],

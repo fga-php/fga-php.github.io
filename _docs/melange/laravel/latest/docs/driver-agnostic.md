@@ -8,7 +8,7 @@ navigation:
 ---
 # Laravel (driver-agnostic)
 
-`fga-php/laravel` is the framework layer. It provides the manager, facade, Eloquent identity, policies, gates, commands, and testing helpers, but it does not include an authorization backend.
+`fga-php/laravel` is the framework layer. It provides the manager, facade, Eloquent identity, gate interception, custom policies, commands, and testing helpers, but it does not include an authorization backend.
 
 The only packaged backend today is Melange, through [`fga-php/melange-laravel`](/melange/laravel/latest/docs/). This page is for applications that want Laravel ergonomics with a different driver, and for package authors building one.
 
@@ -36,9 +36,7 @@ return [
         // Driver packages merge their defaults here.
     ],
 
-    'gates' => [
-        'can_read' => 'can_read',
-    ],
+    'gate_interception' => true,
 
     'subject_type' => 'user',
 ];
@@ -79,8 +77,7 @@ Then configure it:
 
 - `Fga\Laravel\FgaManager` and the `Fga` facade
 - `Fga\Laravel\Concerns\HasFgaIdentity`
-- `Fga\Laravel\Policies\FgaPolicy`
-- Config-driven gates
+- Gate interception with no policy classes or gate configuration
 - Generic Artisan commands:
   - `fga:check`
   - `fga:explain`
@@ -102,19 +99,15 @@ final class Document extends Model
 
 The trait resolves the type from the class basename (`Document` → `document`) and the ID from the primary key. Override `fgaType()` when needed.
 
-## Policies and gates
+## Gates and policies
+
+Laravel gate checks delegate to the driver automatically when no explicit gate or policy method handles the ability. The ability name is used as the FGA action:
 
 ```php
-final class DocumentPolicy extends FgaPolicy
-{
-    public function view($user, Document $document): bool
-    {
-        return $this->allows($user, 'can_read', $document);
-    }
-}
+Gate::forUser($user)->allows('can_read', $document);
 ```
 
-Gates are registered from `fga.gates`. See [Authorization](/melange/laravel/latest/docs/authorization) for the complete examples; they apply to any driver.
+Write a plain Laravel policy calling `Fga::allows()` only when you need custom logic. See [Authorization](/melange/laravel/latest/docs/authorization) for resolution order, guests, and examples; they apply to any driver.
 
 ## Testing
 

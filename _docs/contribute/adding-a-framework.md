@@ -32,10 +32,10 @@ fga-php/fga
 Study:
 
 - `FgaManager` for named driver resolution and capability checks
-- `FgaServiceProvider` for container bindings and gates
+- `FgaServiceProvider` for container bindings and gate interception
 - `EntityResolver` for model/string/core object conversion
 - `HasFgaIdentity` for model identity and query scopes
-- `FgaPolicy` for an explicit policy boundary
+- Plain Laravel policies calling the facade for custom rules
 - `FakeEvaluator` integration for tests
 
 The framework idioms will differ. The boundaries should not.

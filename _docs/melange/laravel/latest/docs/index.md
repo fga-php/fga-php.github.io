@@ -18,7 +18,7 @@ The package gives your Laravel application a complete authorization layer backed
 
 - **Permission checks in your application code.** Use the `Fga` facade or the manager to check one permission, evaluate several at once, or retrieve a full decision.
 - **Eloquent models as identities.** Add `HasFgaIdentity` to a model and use it as a subject or resource without constructing identifiers by hand.
-- **Policies and gates in Laravel style.** Extend `FgaPolicy` for explicit policy classes, or define gates from configuration when you want less ceremony.
+- **Gates and Blade without policies.** `@can('can_read', $document)`, `Gate::allows()`, and `$user->can()` delegate straight to FGA; write a plain policy only when you need custom logic.
 - **Query-level filtering.** Use `accessibleBy()` to return only the records a user is allowed to see, instead of checking permissions row by row.
 - **Tools for understanding decisions.** Search relationships, explain why a decision was made, and expand a subject or resource tree.
 - **Artisan workflows.** Manage the Melange schema with `melange:*` commands, and run checks, explanations, and searches with `fga:*`.
@@ -68,4 +68,4 @@ The application talks to the facade or the `Fga\Evaluator` contract. `Melange\Cl
 
 > **Pre-1.0**
 >
-> The package is at 0.7.0. Pin the version in `composer.json`, review the changelog before upgrading, and treat the public API as stabilizing rather than stable.
+> The package is at 0.8.0. Pin the version in `composer.json`, review the changelog before upgrading, and treat the public API as stabilizing rather than stable.

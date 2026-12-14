@@ -1,6 +1,6 @@
 ---
 title: "Authorization"
-description: "Use the facade, Eloquent identity, policies, gates, batch evaluations, and contextual tuples."
+description: "Use the facade, Eloquent identity, zero-config gates, custom policies, batch evaluations, and contextual tuples."
 navigation:
   group: "Authorization"
   priority: 60
@@ -65,56 +65,76 @@ public function fgaType(): string
 }
 ```
 
-## Policies
+## Laravel gates and Blade
 
-`FgaPolicy` keeps policy methods explicit and Laravel-idiomatic:
-
-```php
-use Fga\Laravel\Policies\FgaPolicy;
-use Illuminate\Contracts\Auth\Authenticatable;
-
-final class DocumentPolicy extends FgaPolicy
-{
-    public function view(Authenticatable $user, Document $document): bool
-    {
-        return $this->allows($user, 'can_read', $document);
-    }
-
-    public function update(Authenticatable $user, Document $document): bool
-    {
-        return $this->allows($user, 'can_write', $document);
-    }
-}
-```
-
-Laravel discovers the policy as usual. The FGA model stays the source of truth; the policy is the framework boundary.
-
-## Gates
-
-Configure gate abilities in `config/fga.php`:
-
-```php
-'gates' => [
-    'can_read' => 'can_read',
-    'can_write' => 'can_write',
-],
-```
-
-Then use Laravel's normal gate API:
+`FgaServiceProvider` intercepts gate checks that no policy or explicit gate
+handles and delegates them to the configured driver. The ability name is used
+as the FGA action, so `can_read` in Blade is the `can_read` action in your
+model. No policy classes or gate configuration are required.
 
 ```php
 use Illuminate\Support\Facades\Gate;
 
 Gate::forUser($user)->allows('can_read', $document);
+$user->can('can_read', $document);
 ```
-
-Or in Blade:
 
 ```blade
 @can('can_read', $document)
     <a href="{{ route('documents.show', $document) }}">Open</a>
 @endcan
 ```
+
+The first argument is resolved like the facade: an Eloquent model, an
+`Fga\Resource\Resource`, or a `"type:id"` string. Checks without such a
+resource are left to Laravel.
+
+### Guests and public access
+
+A guest has no user identifier, so interception evaluates guests as the
+wildcard subject for `fga.subject_type` (default `user:*`). A `user:*` grant
+therefore acts as public access for both authenticated users and guests. If a
+model should not treat wildcard grants as public, do not use wildcards for
+those relations.
+
+### Resolution order
+
+1. An ability defined with `Gate::define()` is handled by Laravel.
+2. A policy method for the ability is handled by the policy.
+3. Otherwise FGA evaluates the ability as the action.
+4. If FGA denies, Laravel's default denial applies and later `Gate::before`
+   hooks can still allow.
+
+`Fga::allows()` and `Gate::allows()` return `false` for a denial; backend
+failures throw typed exceptions.
+
+Notes:
+
+- Intercepted abilities are not listed by `Gate::has()` or `Gate::abilities()`.
+- Use the facade for contextual tuples, batch evaluations, explain/expand, and searches.
+- Disable interception with `'gate_interception' => false` in `config/fga.php`.
+
+## Custom policies
+
+Write a plain Laravel policy when you need local logic around FGA. A policy
+method takes precedence over interception, so the policy is authoritative for
+that ability.
+
+```php
+use Fga\Laravel\Facades\Fga;
+use Illuminate\Contracts\Auth\Authenticatable;
+
+final class DocumentPolicy
+{
+    public function update(Authenticatable $user, Document $document): bool
+    {
+        return $document->isDraft() && Fga::allows($user, 'can_write', $document);
+    }
+}
+```
+
+Laravel discovers the policy as usual. Methods the policy does not implement
+fall back to interception, so partial policies are fine.
 
 ## Batch evaluations
 

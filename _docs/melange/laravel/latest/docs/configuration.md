@@ -35,10 +35,7 @@ return [
         ],
     ],
 
-    'gates' => [
-        'can_read' => 'can_read',
-        'can_write' => 'can_write',
-    ],
+    'gate_interception' => true,
 
     'subject_type' => 'user',
 ];
@@ -50,8 +47,8 @@ return [
 | --- | --- | --- |
 | `default` | `melange` | The driver entry used by `Fga::driver()` and the facade. |
 | `drivers` | `[]` | Named driver configurations. Driver packages merge their defaults here. |
-| `gates` | `[]` | Maps Laravel gate abilities to FGA actions. |
-| `subject_type` | `user` | Subject type used for authenticated users that do not use `HasFgaIdentity`. |
+| `gate_interception` | `true` | Delegates unresolved Laravel gate checks to FGA. |
+| `subject_type` | `user` | Subject type used for authenticated users that do not use `HasFgaIdentity`, and for guests evaluated as `type:*`. |
 
 A driver entry selects a driver and passes the remaining values to that driver's factory:
 
@@ -104,22 +101,21 @@ The schema must also be on the connection's `search_path`, because the generated
 
 The client can receive the schema explicitly, but the database session still needs the search path for the generated SQL.
 
-## Gates
+## Gate interception
 
-Every entry in `fga.gates` registers a Laravel gate that delegates to the configured driver:
-
-```php
-'gates' => [
-    'can_read' => 'can_read',
-    'can_write' => 'can_write',
-],
-```
+Gate interception is enabled by default. Laravel gate checks that no policy or explicit gate handles are evaluated by FGA, using the ability name as the action:
 
 ```php
 Gate::forUser($user)->allows('can_read', $document);
 ```
 
-The gate ability and the FGA action do not have to match, but matching them keeps the mapping obvious. See [Authorization](/melange/laravel/latest/docs/authorization) for policies, the trait, and the facade.
+Guests are evaluated as the wildcard subject (`user:*` by default), so wildcard grants apply to public access. Set `gate_interception` to `false` to disable interception:
+
+```php
+'gate_interception' => false,
+```
+
+See [Authorization](/melange/laravel/latest/docs/authorization) for resolution order, guests, custom policies, the trait, and the facade.
 
 ## Environment variables
 

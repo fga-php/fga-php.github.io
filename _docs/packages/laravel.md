@@ -1,6 +1,6 @@
 ---
 title: "fga-php/laravel"
-description: "The driver-agnostic Laravel layer: manager, facade, Eloquent identity, policies, gates, commands, and testing."
+description: "The driver-agnostic Laravel layer: manager, facade, Eloquent identity, gate interception, policies, commands, and testing."
 navigation:
   group: "Packages"
   priority: 30
@@ -28,7 +28,7 @@ composer require fga-php/laravel
 - Registers `FgaManager` as a singleton
 - Aliases `Fga\Evaluator` to the default driver
 - Binds each optional capability contract to the driver, throwing `UnsupportedOperation` when missing
-- Registers gates from `fga.gates`
+- Intercepts Laravel gate checks that no policy or explicit gate handles and delegates them to FGA
 - Registers the generic `fga:*` commands
 
 ## The manager
@@ -100,21 +100,29 @@ final class Document extends Model
 
 Provides `fgaType()`, `fgaSubject()`, `fgaResource()`, and the `accessibleBy()` scope. The scope uses `AccessFilter` when available, then falls back to `ResourceSearcher`, then throws `UnsupportedOperation`.
 
-## Policies and gates
+## Gates and policies
 
-`Fga\Laravel\Policies\FgaPolicy` is a tiny base class:
+`FgaServiceProvider` registers a `Gate::before` callback that delegates checks
+without an explicit `Gate::define()` or policy method to the default driver.
+The ability name is used as the FGA action. Guests are evaluated as the
+`fga.subject_type` wildcard (`user:*`), so wildcard grants act as public
+access. Set `gate_interception` to `false` in `config/fga.php` to disable
+interception.
+
+Write a plain Laravel policy when you need local rules around FGA:
 
 ```php
-abstract class FgaPolicy
+final class DocumentPolicy
 {
-    protected function allows(Authenticatable $user, string $action, Model|Resource $resource): bool
+    public function update(User $user, Document $document): bool
     {
-        return app(FgaManager::class)->allows($user, $action, $resource);
+        return $document->isDraft() && Fga::allows($user, 'can_write', $document);
     }
 }
 ```
 
-It does not discover policies or define abilities. Laravel does that. Gates are registered from configuration.
+A policy method takes precedence over interception; abilities the policy does
+not implement fall back to FGA.
 
 ## Commands
 
