@@ -173,4 +173,4 @@ All exceptions implement `Fga\Exception\FgaException`:
 
 > **Pre-1.0**
 >
-> The core API changed substantially in 0.3.0: `Checker` became `Evaluator`, `ObjectRef` split into `Subject` and `Resource`, and the optional capability contracts were added. Pin the version and read the changelog.
+> The core API changed substantially in 0.3.0: `Checker` became `Evaluator`, `ObjectRef` split into `Subject` and `Resource`, and the optional capability contracts were added. In 0.4.0, batch evaluation moved to `Fga\Evaluation\Batch`, `Decision::$decision` became `Decision::$allowed`, and userset validation was tightened. Pin the version and read the changelog.

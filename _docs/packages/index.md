@@ -61,16 +61,16 @@ The packages are released independently and use branch aliases:
 
 | Package | Current version | Branch alias |
 | --- | --- | --- |
-| `fga` | 0.3.1 | `0.3.x-dev` |
-| `laravel` | 0.2.1 | `0.2.x-dev` |
-| `melange` | 0.4.0 | `0.4.x-dev` |
-| `melange-laravel` | 0.6.0 | `0.6.x-dev` |
+| `fga` | 0.4.0 | `0.4.x-dev` |
+| `laravel` | 0.3.0 | `0.3.x-dev` |
+| `melange` | 0.5.0 | `0.5.x-dev` |
+| `melange-laravel` | 0.7.0 | `0.7.x-dev` |
 
 They are pre-1.0. A minor release may contain a breaking change. The integration pins compatible ranges, but applications should still pin their own constraints and read the changelogs.
 
 > **Do not mix unlisted versions**
 >
-> `melange-laravel` declares the compatible ranges for the other three packages. If you override one of those constraints, test the combination. The contracts changed between 0.1, 0.2, and 0.3; older examples may not compile.
+> `melange-laravel` declares the compatible ranges for the other three packages. If you override one of those constraints, test the combination. The contracts changed between 0.1, 0.2, 0.3, and 0.4; older examples may not compile.
 
 ## Contributing
 

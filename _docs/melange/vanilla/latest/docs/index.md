@@ -124,4 +124,4 @@ It does **not** implement `Fga\ActionSearcher`.
 
 > **Pre-1.0**
 >
-> `fga-php/melange` is at 0.4.0. Pin the version and read the changelog. The public class is `Melange\Client`; `Melange\Evaluator` was renamed and has no compatibility alias.
+> `fga-php/melange` is at 0.5.0. Pin the version and read the changelog. The public class is `Melange\Client`; `Melange\Evaluator` was renamed and has no compatibility alias.
