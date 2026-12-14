@@ -65,7 +65,7 @@ The core contracts fit OpenFGA naturally:
 | `Fga\Resource` | Object |
 | `Fga\Evaluation\EvaluationRequest` | Check request |
 | `Fga\Evaluation\Decision` | `allowed` boolean plus context |
-| `Fga\Evaluation\EvaluationsSemantic` | Client-side or API batch semantics |
+| `Fga\Evaluation\Batch\BatchSemantic` | Client-side or API batch semantics |
 | `Fga\SubjectSearcher` | List users / list subjects |
 | `Fga\ResourceSearcher` | List objects |
 | `Fga\Explainer` | Expand or trace, depending on the API surface |

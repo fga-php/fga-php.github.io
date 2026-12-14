@@ -52,7 +52,7 @@ The core package was designed around the same nouns:
 | `Fga\Resource\Resource` | Resource |
 | `Fga\Evaluation\Evaluation` | One evaluation |
 | `Fga\Evaluation\Decision` | Decision + context |
-| `Fga\Evaluation\EvaluationsSemantic` | `execute_all`, `deny_on_first_deny`, `permit_on_first_permit` |
+| `Fga\Evaluation\Batch\BatchSemantic` | `execute_all`, `deny_on_first_deny`, `permit_on_first_permit` |
 | `Fga\SubjectSearcher` | Subject search |
 | `Fga\ResourceSearcher` | Resource search |
 | `Fga\ActionSearcher` | Action search |

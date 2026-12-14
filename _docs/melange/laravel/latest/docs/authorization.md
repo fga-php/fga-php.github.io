@@ -20,7 +20,7 @@ Fga::allows($user, 'can_read', 'document:123');
 Fga::allows('user:alice', 'can_read', $document);
 
 $decision = Fga::evaluate($user, 'can_read', $document);
-$decision->decision; // bool
+$decision->allowed; // bool
 $decision->context;  // array
 ```
 
@@ -121,18 +121,18 @@ Or in Blade:
 Batch checks are useful for lists and forms:
 
 ```php
-use Fga\Evaluation\EvaluationsSemantic;
+use Fga\Evaluation\Batch\BatchSemantic;
 
 $result = Fga::evaluateAll(
     [
         Fga::evaluation($user, 'can_read', $document),
         Fga::evaluation($user, 'can_write', $document),
     ],
-    semantic: EvaluationsSemantic::ExecuteAll,
+    semantic: BatchSemantic::ExecuteAll,
 );
 
-foreach ($result->evaluations as $decision) {
-    $decision->decision;
+foreach ($result->decisions as $decision) {
+    $decision->allowed;
 }
 ```
 

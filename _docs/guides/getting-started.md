@@ -63,7 +63,7 @@ $decision = $client->evaluate(Fga\Evaluation\request(
     Fga\Resource\of('document', '123'),
 ));
 
-$decision->decision; // true or false
+$decision->allowed; // true or false
 ```
 
 See the [Melange client guide](/melange/vanilla/latest/docs/) for the database prerequisites and the full API.

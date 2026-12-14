@@ -78,7 +78,7 @@ Use the same PDO handle as the application's current transaction when you want c
 $pdo->beginTransaction();
 
 $document = createDocument($pdo);
-$allowed = $client->evaluate(/* ... */)->decision; // sees the new row
+$allowed = $client->evaluate(/* ... */)->allowed; // sees the new row
 
 $pdo->commit();
 ```
@@ -97,7 +97,7 @@ $decision = $client->evaluate(Fga\Evaluation\request(
     Fga\Resource\of('document', '123'),
 ));
 
-$decision->decision; // true or false
+$decision->allowed; // true or false
 ```
 
 A denial is a normal result. Backend failures throw exceptions that implement `Fga\Exception\FgaException`.

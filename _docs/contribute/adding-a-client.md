@@ -26,10 +26,10 @@ An AuthZEN adapter may be named after the protocol if it targets the standard ra
 A client must implement `Fga\Evaluator`:
 
 ```php
+use Fga\Evaluation\Batch\BatchRequest;
+use Fga\Evaluation\Batch\BatchResult;
 use Fga\Evaluation\Decision;
 use Fga\Evaluation\EvaluationRequest;
-use Fga\Evaluation\EvaluationsRequest;
-use Fga\Evaluation\EvaluationsResult;
 
 final readonly class Client implements Fga\Evaluator
 {
@@ -39,7 +39,7 @@ final readonly class Client implements Fga\Evaluator
         // Return a Decision. Denials are not exceptions.
     }
 
-    public function evaluateAll(EvaluationsRequest $request): EvaluationsResult
+    public function evaluateAll(BatchRequest $request): BatchResult
     {
         // Preserve request order.
         // Honor ExecuteAll, DenyOnFirstDeny, and PermitOnFirstPermit.
@@ -59,7 +59,7 @@ Then add only the optional capabilities the backend can honor. Do not implement 
 | `Evaluation::$context` | ABAC attributes, if supported |
 | `RequestOptions::$contextualTuples` | Ephemeral relationships, if supported |
 | `RequestOptions::$extensions` | Vendor-specific store/model/consistency options |
-| `EvaluationsSemantic` | Batch semantics |
+| `BatchSemantic` | Batch semantics |
 | `PageRequest` / `PageInfo` | Opaque cursor pagination |
 | `Trace` | Explain / expansion trace |
 | `UsersetTree` | Expand output |

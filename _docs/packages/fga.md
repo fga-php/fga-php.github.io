@@ -27,13 +27,13 @@ interface Evaluator
 {
     public function evaluate(EvaluationRequest $request): Decision;
 
-    public function evaluateAll(EvaluationsRequest $request): EvaluationsResult;
+    public function evaluateAll(BatchRequest $request): BatchResult;
 }
 ```
 
 `evaluate()` returns a `Decision` with a boolean and optional context. A denial is a normal result; exceptions describe failures of the authorization system.
 
-`evaluateAll()` returns `EvaluationsResult`, a list of decisions in request order. Short-circuit semantics can truncate the list.
+`evaluateAll()` returns `BatchResult`, a list of decisions in request order. Short-circuit semantics can truncate the list.
 
 ## Optional capabilities
 
@@ -91,7 +91,7 @@ The factories validate non-empty types, IDs, and relation names. Userset identif
 ```php
 $evaluation = Fga\Evaluation\of($alice, $read, $document);
 $request = Fga\Evaluation\request($alice, $read, $document);
-$batch = Fga\Evaluation\batch([$evaluation], semantic: Fga\Evaluation\EvaluationsSemantic::ExecuteAll);
+$batch = Fga\Evaluation\Batch\request([$evaluation], semantic: Fga\Evaluation\Batch\BatchSemantic::ExecuteAll);
 ```
 
 `Evaluation` carries the subject, action, resource, and optional context. `EvaluationRequest` adds `RequestOptions`.
@@ -145,7 +145,7 @@ if ($evaluator instanceof Fga\Expander) {
 $fake = Fga\Testing\fake()
     ->allow($alice, $read, $document);
 
-$fake->evaluate(Fga\Evaluation\request($alice, $read, $document))->decision; // true
+$fake->evaluate(Fga\Evaluation\request($alice, $read, $document))->allowed; // true
 $fake->assertEvaluated($alice, $read, $document);
 ```
 

@@ -22,7 +22,7 @@ $decision = $client->evaluate(Fga\Evaluation\request(
     Fga\Resource\of('document', '123'),
 ));
 
-$decision->decision; // bool
+$decision->allowed; // bool
 $decision->context;  // array
 ```
 
@@ -35,7 +35,7 @@ A denial is a normal result. A failure of the authorization system throws an exc
 ```php
 use Fga;
 
-$result = $client->evaluateAll(Fga\Evaluation\batch([
+$result = $client->evaluateAll(Fga\Evaluation\Batch\request([
     Fga\Evaluation\of(
         Fga\Subject\of('user', 'alice'),
         Fga\Action\of('can_read'),
@@ -48,8 +48,8 @@ $result = $client->evaluateAll(Fga\Evaluation\batch([
     ),
 ]));
 
-foreach ($result->evaluations as $decision) {
-    $decision->decision;
+foreach ($result->decisions as $decision) {
+    $decision->allowed;
 }
 ```
 
@@ -58,11 +58,11 @@ Melange executes batches through a generated bulk function and preserves request
 ### Semantics
 
 ```php
-use Fga\Evaluation\EvaluationsSemantic;
+use Fga\Evaluation\Batch\BatchSemantic;
 
-$result = $client->evaluateAll(Fga\Evaluation\batch(
+$result = $client->evaluateAll(Fga\Evaluation\Batch\request(
     $evaluations,
-    semantic: EvaluationsSemantic::DenyOnFirstDeny,
+    semantic: BatchSemantic::DenyOnFirstDeny,
 ));
 ```
 
@@ -139,7 +139,7 @@ If you need attribute-based decisions, use a backend that supports them or evalu
 use Fga\Exception\FgaException;
 
 try {
-    $allowed = $client->evaluate($request)->decision;
+    $allowed = $client->evaluate($request)->allowed;
 } catch (FgaException $exception) {
     // The authorization system failed. Choose fail-closed unless the
     // application has a documented reason to do otherwise.
